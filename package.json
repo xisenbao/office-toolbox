@@ -1,0 +1,21 @@
+{
+  "name": "office-toolbox",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@arcships/light-ocr-model-ppocrv6-small": "0.3.4",
+    "docx": "9.16.2",
+    "docx-preview": "0.4.1",
+    "html2canvas": "1.4.1",
+    "jszip": "3.10.2",
+    "onnxruntime-web": "1.22.0",
+    "paddleocr": "1.2.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "pptxgenjs": "4.0.1",
+    "zxing-wasm": "3.1.9"
+  },
+  "scripts": {
+    "postinstall": "node prepare-converter.cjs && node prepare-ocr.cjs && node prepare-qr.cjs"
+  }
+}

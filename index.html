@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>案头工具箱</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="node_modules/pdf-lib/dist/pdf-lib.min.js"></script>
+  <script defer src="converter.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="watermark-repair.js"></script>
+  <script defer src="watermark.js"></script>
+  <script defer src="ocr.js"></script>
+  <script defer src="qr.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#all" aria-label="案头工具箱首页">
+        <span class="brand-icon" aria-hidden="true"></span><span>案头工具箱</span>
+      </a>
+      <nav class="category-nav" aria-label="工具分类">
+        <a href="#all" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span>全部工具</a>
+        <p class="nav-label">工具分类</p>
+        <a href="#text-tools"><span class="nav-icon" aria-hidden="true">Aa</span>文本工具</a>
+        <a href="#pdf-tools"><span class="nav-icon" aria-hidden="true">▤</span>文档工具</a>
+        <a href="#image-tools"><span class="nav-icon" aria-hidden="true">▧</span>图像工具</a>
+      </nav>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="page-heading">
+          <a id="category-back" class="category-back" href="#all" hidden><span aria-hidden="true">←</span> <span></span></a>
+          <h1 id="page-title" tabindex="-1">全部工具</h1>
+        </div>
+        <div class="privacy"><span aria-hidden="true"></span>本地处理</div>
+      </header>
+      <div class="content">
+
+      <div id="tool-catalog">
+        <section class="catalog-group" data-category="text-tools" aria-labelledby="text-tools-heading">
+          <h2 class="category-heading" id="text-tools-heading"><span class="category-icon mint" aria-hidden="true">Aa</span>文本工具</h2>
+          <div class="catalog-grid">
+            <a class="tool-card" href="#text-cleanup" data-tool="text-panel">
+              <span class="tool-icon mint" aria-hidden="true">Aa</span>
+              <strong>文本清理</strong>
+              <span class="card-description">整理空行、行首尾空白和多余空格</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+        <section class="catalog-group" data-category="pdf-tools" aria-labelledby="pdf-tools-heading">
+          <h2 class="category-heading" id="pdf-tools-heading"><span class="category-icon sand" aria-hidden="true">▤</span>文档工具</h2>
+          <div class="catalog-grid">
+            <a class="tool-card" href="#merge-pdf" data-tool="merge-panel">
+              <span class="tool-icon sand" aria-hidden="true">▤</span>
+              <strong>PDF 合并</strong>
+              <span class="card-description">按指定顺序把多份 PDF 合成一份</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="tool-card" href="#convert-formats" data-tool="converter-panel">
+              <span class="tool-icon sand" aria-hidden="true">▧</span>
+              <strong>格式转换</strong>
+              <span class="card-description">转换 PDF、Word 和图片，也可导出 PowerPoint</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+        <section class="catalog-group" data-category="image-tools" aria-labelledby="image-tools-heading">
+          <h2 class="category-heading" id="image-tools-heading"><span class="category-icon blue" aria-hidden="true">▧</span>图像工具</h2>
+          <div class="catalog-grid">
+            <a class="tool-card" href="#add-watermark" data-tool="watermark-add-panel">
+              <span class="tool-icon blue" aria-hidden="true">＋</span>
+              <strong>添加水印</strong>
+              <span class="card-description">在图片上添加文字或贴纸，支持平铺</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="tool-card" href="#remove-watermark" data-tool="watermark-remove-panel">
+              <span class="tool-icon blue" aria-hidden="true">◇</span>
+              <strong>去水印</strong>
+              <span class="card-description">自动识别豆包水印，或用画笔修复</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="tool-card" href="#ocr" data-tool="ocr-panel">
+              <span class="tool-icon blue" aria-hidden="true">识</span>
+              <strong>OCR 文字识别</strong>
+              <span class="card-description">识别图片中的中英文，复制为 JSON</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="tool-card" href="#qr" data-tool="qr-panel">
+              <span class="tool-icon blue" aria-hidden="true">▦</span>
+              <strong>二维码识别</strong>
+              <span class="card-description">从图片提取二维码中的链接或文字</span>
+              <span class="card-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+        <section class="panel" id="text-panel" aria-labelledby="page-title" hidden>
+          <fieldset class="options">
+            <legend>清理设置</legend>
+            <label><input type="checkbox" id="trim-lines" checked>去掉行首尾空白</label>
+            <label><input type="checkbox" id="collapse-spaces" checked>合并连续空格</label>
+            <label class="select-label" for="blank-lines">空行
+              <select id="blank-lines">
+                <option value="collapse">保留一个段落间隔</option>
+                <option value="remove">删除所有空行</option>
+                <option value="keep">保留原有空行</option>
+              </select>
+            </label>
+          </fieldset>
+          <div class="editors">
+            <div class="editor">
+              <label for="source-text">原文</label>
+              <textarea id="source-text" placeholder="在这里粘贴要整理的文字…" spellcheck="false"></textarea>
+            </div>
+            <div class="editor">
+              <label for="result-text">清理结果</label>
+              <textarea id="result-text" placeholder="输入原文后，结果会显示在这里" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <p class="status" id="text-status" role="status"></p>
+            <div class="actions">
+              <button class="secondary" type="button" id="clear-text" disabled>清空</button>
+              <button class="primary" type="button" id="copy-text" disabled>复制结果</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="merge-panel" aria-labelledby="page-title" hidden></section>
+        <section class="panel" id="converter-panel" aria-labelledby="page-title" hidden></section>
+
+        <section class="panel wm-panel" id="watermark-add-panel" aria-labelledby="page-title" hidden>
+          <div class="wm-layout wm-add-layout" id="wm-add-workspace">
+            <div class="wm-settings wm-content-settings">
+              <fieldset class="wm-choice">
+                <legend>水印内容</legend>
+                <div class="wm-choices">
+                  <label><input name="wm-type" type="radio" value="text" checked><span>输入文字</span></label>
+                  <label><input name="wm-type" type="radio" value="image"><span>上传贴纸</span></label>
+                </div>
+              </fieldset>
+              <div id="wm-text-fields" class="wm-text-fields">
+                <div class="wm-text-label"><label for="wm-text">水印文字</label><span id="wm-text-count">0 / 80</span></div>
+                <textarea class="wm-input" id="wm-text" rows="2" maxlength="80" placeholder="在这里输入文字，如「内部资料」"></textarea>
+                <div class="wm-appearance">
+                  <label class="wm-select">文字样式
+                    <select id="wm-font"><option value="bold">加粗</option><option value="regular">常规</option><option value="serif">衬线</option></select>
+                  </label>
+                  <div class="wm-select">
+                    <label for="wm-color">文字颜色</label>
+                    <label class="wm-color-control">
+                      <input id="wm-color" type="color" value="#ffffff" aria-label="文字颜色">
+                      <span id="wm-color-value" aria-hidden="true">#FFFFFF</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              <div id="wm-sticker-fields" class="wm-sticker" hidden>
+                <input id="wm-sticker" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" aria-label="贴纸图片" hidden>
+                <canvas id="wm-sticker-thumb" width="40" height="40" aria-hidden="true" hidden></canvas>
+                <div class="wm-sticker-label">
+                  <span class="wm-sticker-name" id="wm-sticker-name">贴纸图片</span>
+                  <small class="wm-meta" id="wm-sticker-hint">支持透明 PNG</small>
+                </div>
+                <button id="wm-sticker-select" class="secondary" type="button">选择图片</button>
+              </div>
+            </div>
+            <div class="wm-preview wm-add-preview">
+              <div class="wm-preview-bar">
+                <strong>底图预览</strong>
+                <span class="wm-meta" id="wm-add-meta"></span>
+              </div>
+              <div class="wm-picker"></div>
+              <div class="wm-stage" id="wm-add-stage" hidden>
+                <canvas id="wm-add-preview" role="img" aria-label="添加水印预览"></canvas>
+              </div>
+              <p class="wm-hint" id="wm-position-hint" hidden>点击或拖动预览可定位水印。</p>
+            </div>
+            <div class="wm-settings wm-layout-settings">
+              <label class="wm-select wm-arrangement">排列
+                <select id="wm-mode"><option value="single">单个水印</option><option value="tile">铺满图片</option></select>
+              </label>
+              <div class="wm-fields">
+                <div class="wm-field">
+                  <label for="wm-opacity">不透明度</label>
+                  <output for="wm-opacity" data-unit="%">35%</output>
+                  <input id="wm-opacity" type="range" min="0" max="100" value="35">
+                </div>
+                <div class="wm-field">
+                  <label for="wm-size">大小</label>
+                  <output for="wm-size" data-unit="%">25%</output>
+                  <input id="wm-size" type="range" min="2" max="95" value="25">
+                </div>
+                <div class="wm-field">
+                  <label for="wm-angle">倾斜角度</label>
+                  <output for="wm-angle" data-unit="°">-25°</output>
+                  <input id="wm-angle" type="range" min="-180" max="180" value="-25">
+                </div>
+                <div class="wm-field" id="wm-gap-field" hidden>
+                  <label for="wm-gap">平铺间距</label>
+                  <output for="wm-gap" data-unit="%">12%</output>
+                  <input id="wm-gap" type="range" min="0" max="70" value="12">
+                </div>
+                <div class="wm-field">
+                  <label for="wm-x">水平位置</label>
+                  <output for="wm-x" data-unit="%">50%</output>
+                  <input id="wm-x" type="range" min="0" max="100" value="50">
+                </div>
+                <div class="wm-field">
+                  <label for="wm-y">垂直位置</label>
+                  <output for="wm-y" data-unit="%">50%</output>
+                  <input id="wm-y" type="range" min="0" max="100" value="50">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <p class="status image-status" role="status"></p>
+            <div class="actions"><button class="primary" type="button" id="wm-add-download" disabled>下载 PNG</button></div>
+          </div>
+        </section>
+
+        <section class="panel wm-panel" id="watermark-remove-panel" aria-labelledby="page-title" hidden>
+          <fieldset class="wm-choice wm-repair-modes" id="wm-repair-modes">
+            <legend>选择去水印方式</legend>
+            <div class="wm-choices">
+              <label>
+                <input name="wm-repair-mode" type="radio" value="auto" checked>
+                <span><strong>一键去水印</strong><small>识别右下角的「豆包 AI 生成」水印</small></span>
+              </label>
+              <label>
+                <input name="wm-repair-mode" type="radio" value="brush">
+                <span><strong>画笔去水印</strong><small>手动涂抹水印所在区域</small></span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="wm-picker"></div>
+          <div class="wm-layout" id="wm-remove-workspace" hidden>
+            <div class="wm-preview">
+              <div class="wm-preview-bar">
+                <strong id="wm-repair-view">原图</strong>
+                <span class="wm-meta" id="wm-remove-meta"></span>
+              </div>
+              <div class="wm-stage">
+                <div class="wm-repair-stack" id="wm-repair-stack">
+                  <canvas id="wm-repair-preview" role="img" aria-label="去水印预览"></canvas>
+                  <canvas id="wm-repair-mask" aria-label="涂抹需要修复的区域"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="wm-settings wm-repair-settings">
+              <div class="wm-setting-group" id="wm-auto-controls">
+                <p class="wm-hint">点击下方按钮，自动识别并修复水印。</p>
+                <button class="primary" type="button" id="wm-auto">开始自动修复</button>
+              </div>
+              <div class="wm-setting-group" id="wm-brush-controls" hidden>
+                <p class="wm-hint">在预览图上涂满水印和边缘，再预览修复。</p>
+                <div class="wm-field">
+                  <label for="wm-brush-size">画笔大小</label>
+                  <output for="wm-brush-size" data-unit=" px">28 px</output>
+                  <input id="wm-brush-size" type="range" min="6" max="100" value="28">
+                </div>
+                <div class="wm-buttons">
+                  <button class="secondary" type="button" id="wm-undo">撤销一笔</button>
+                  <button class="secondary" type="button" id="wm-clear">清空涂抹</button>
+                </div>
+                <button class="primary" type="button" id="wm-repair">预览修复</button>
+              </div>
+              <div class="wm-buttons" id="wm-repair-result" hidden>
+                <button class="secondary" type="button" id="wm-compare">对照修复前</button>
+                <button class="secondary" type="button" id="wm-continue">继续修复</button>
+              </div>
+              <button class="secondary wm-restore" type="button" id="wm-restore" hidden>恢复原图</button>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <p class="status image-status" role="status"></p>
+            <div class="actions"><button class="primary" type="button" id="wm-remove-download" disabled>下载 PNG</button></div>
+          </div>
+        </section>
+        <section class="panel" id="ocr-panel" aria-labelledby="page-title" hidden>
+          <div class="ocr-toolbar">
+            <span class="wm-meta">PaddleOCR · 自动识别中英文</span>
+            <button class="secondary" id="ocr-retry" type="button" disabled>重新识别</button>
+          </div>
+          <div class="wm-picker"></div>
+          <div class="scan-workspace" id="ocr-workspace" hidden>
+            <div class="wm-preview">
+              <div class="wm-preview-bar"><strong>原图</strong><span class="wm-meta" id="ocr-dimensions"></span></div>
+              <div class="wm-stage">
+                <canvas id="ocr-preview" role="img" aria-label="上传的原图预览"></canvas>
+              </div>
+            </div>
+            <div class="scan-output">
+              <label for="ocr-json">识别结果 JSON</label>
+              <textarea id="ocr-json" spellcheck="false" readonly placeholder="识别完成后，JSON 会显示在这里"></textarea>
+              <div class="scan-output" id="ocr-plain-output" hidden>
+                <label for="ocr-plain-text">识别原文</label>
+                <textarea id="ocr-plain-text" rows="6" spellcheck="false" readonly></textarea>
+              </div>
+            </div>
+          </div>
+          <div class="panel-footer">
+            <div class="ocr-feedback">
+              <p class="status image-status" role="status"></p>
+              <progress id="ocr-progress" max="1" aria-label="OCR 识别进度" hidden></progress>
+            </div>
+            <div class="actions">
+              <button class="primary" id="ocr-copy-plain" type="button" disabled>复制原文</button>
+              <button class="secondary" id="ocr-copy" type="button" disabled>复制 JSON</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="qr-panel" aria-labelledby="page-title" hidden>
+          <div class="wm-picker"></div>
+          <div class="scan-workspace" id="qr-workspace" hidden>
+            <div class="wm-preview">
+              <div class="wm-preview-bar"><strong>原图</strong><span class="wm-meta" id="qr-dimensions"></span></div>
+              <div class="wm-stage">
+                <canvas id="qr-preview" role="img" aria-label="上传的二维码图片"></canvas>
+              </div>
+            </div>
+            <div class="qr-results" id="qr-results" aria-label="二维码识别结果"></div>
+          </div>
+          <p class="status image-status qr-status" role="status"></p>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <template id="conversion-options">
+    <fieldset class="conversion-options" hidden>
+      <legend>转换设置</legend>
+      <div class="conversion-fields">
+        <div class="wm-select"><span>源文件类型</span><strong id="conversion-source"></strong></div>
+        <label class="wm-select">输出格式<select id="conversion-target"></select></label>
+      </div>
+      <div class="conversion-fields" id="conversion-image-options" hidden>
+        <label class="wm-select">图片排列<select id="conversion-image-layout"><option value="pages">逐页导出</option><option value="long">拼接成长图</option></select></label>
+        <label class="wm-select">图片格式<select id="conversion-image-format"><option value="png">PNG</option><option value="jpg">JPG</option></select></label>
+        <label class="wm-select">清晰度<select id="conversion-dpi"><option value="96">96 DPI</option><option value="144" selected>144 DPI</option><option value="192">192 DPI</option></select></label>
+      </div>
+      <div class="conversion-fields" id="conversion-docx-options" hidden>
+        <label class="wm-select">Word 内容<select id="conversion-word-mode"><option value="text">可编辑文字</option><option value="image">保留原版面（整页图片）</option></select></label>
+      </div>
+      <p class="wm-hint" id="conversion-hint"></p>
+    </fieldset>
+  </template>
+
+  <template id="file-tool">
+    <div class="upload">
+      <span class="upload-icon" aria-hidden="true">↑</span>
+      <p class="upload-prompt"></p>
+      <p class="upload-formats"></p>
+      <input class="file-input" type="file" multiple hidden>
+      <button class="secondary add-files" type="button">选择文件</button>
+    </div>
+    <ol class="file-list" hidden></ol>
+    <div class="panel-footer">
+      <p class="status file-status" role="status"></p>
+      <div class="actions">
+        <button class="secondary clear-files" type="button" disabled>清空</button>
+        <button class="primary export" type="button" disabled></button>
+      </div>
+    </div>
+  </template>
+
+
+  <template id="qr-result">
+    <div class="scan-output qr-result">
+      <label></label>
+      <textarea rows="2" readonly spellcheck="false"></textarea>
+      <div class="qr-actions">
+        <button class="primary" type="button">复制链接</button>
+        <a class="secondary" target="_blank" rel="noopener noreferrer" hidden>打开链接</a>
+      </div>
+    </div>
+  </template>
+
+  <template id="wm-image-picker">
+    <div class="upload wm-upload">
+      <span class="upload-icon" aria-hidden="true">↑</span>
+      <div class="wm-upload-label">
+        <p class="upload-prompt">把图片拖到这里</p>
+        <p class="upload-formats">支持 JPG、PNG、WebP 和 BMP</p>
+      </div>
+      <input class="file-input" type="file" accept=".png,.jpg,.jpeg,.webp,.bmp" hidden>
+      <button class="secondary add-files" type="button">选择图片</button>
+    </div>
+  </template>
+</body>
+</html>
